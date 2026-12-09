@@ -16,11 +16,9 @@ import { HeaderMensa } from "~/components/HeaderMensa"
 import { Serving } from "~/components/Serving"
 import {
 	isNotificationEnabled,
-	isRecipeFavorite,
 	loadPushState,
 	notificationDenied,
 	pushError,
-	toggleFavoriteRecipe,
 	toggleNotifications,
 } from "~/lib/push"
 
@@ -75,7 +73,7 @@ export default function Home() {
 					</div>
 				</Show>
 
-				<div class="flex gap-3 mx-auto max-w-5xl p-4">
+				<div class="mx-auto grid max-w-5xl grid-cols-1 gap-3 p-4 md:grid-cols-2">
 					<Show
 						when={servings() && servings()!.length > 0}
 						fallback={
@@ -203,33 +201,22 @@ export default function Home() {
 								</div>
 							</>
 						}>
-						<For each={[0, 1]}>
-							{(j) => (
-								<div class="flex basis-1/2 flex-col gap-3">
-									<For each={servings()}>
-										{(serving, i) => {
-											const sourceID = () =>
-												serving.recipe.sourceID ??
-												String(serving.recipe.id)
-											return i() % 2 === j && (
-												<Serving
-													{...serving.recipe}
-													isFavorite={isRecipeFavorite(sourceID())}
-													notificationsEnabled={isNotificationEnabled(
-														sourceID()
-													)}
-													onToggleFavorite={() =>
-														toggleFavoriteRecipe(sourceID())
-													}
-													onToggleNotifications={() =>
-														void toggleNotifications(sourceID())
-													}
-												/>
-											)
-										}}
-									</For>
-								</div>
-							)}
+						<For each={servings()}>
+							{(serving) => {
+								const sourceID = () =>
+									serving.recipe.sourceID ?? String(serving.recipe.id)
+								return (
+									<Serving
+										{...serving.recipe}
+										notificationsEnabled={isNotificationEnabled(
+											sourceID()
+										)}
+										onToggleNotifications={() =>
+											void toggleNotifications(sourceID())
+										}
+									/>
+								)
+							}}
 						</For>
 					</Show>
 				</div>

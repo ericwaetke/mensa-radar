@@ -66,7 +66,7 @@ export function loadPushState() {
 			}
 		}
 	} catch {
-		// Ignore corrupted local state; the user can re-favorite recipes.
+		// Ignore corrupted local state; the user can re-enable notifications.
 	}
 
 	installID = localStorage.getItem(INSTALL_ID_KEY) ?? ''
@@ -78,10 +78,6 @@ export function loadPushState() {
 	if ('Notification' in window && Notification.permission === 'granted') {
 		void syncPush().catch(setError)
 	}
-}
-
-export function isRecipeFavorite(sourceID: string) {
-	return favoriteRecipes().some((recipe) => recipe.sourceID === sourceID)
 }
 
 export function isNotificationEnabled(sourceID: string) {
@@ -100,25 +96,11 @@ export function toggleFavoriteMensa(mensaID: number) {
 	void syncPush().catch(setError)
 }
 
-export function toggleFavoriteRecipe(sourceID: string) {
-	setFavoriteRecipes((previous) =>
-		previous.some((recipe) => recipe.sourceID === sourceID)
-			? previous.filter((recipe) => recipe.sourceID !== sourceID)
-			: [...previous, { sourceID, notificationsEnabled: false }],
-	)
-	persistRecipes()
-	void syncPush().catch(setError)
-}
-
-/** Bell toggle: asks permission on the first enable, then syncs with the hub. */
+/** Bell toggle: the bell is the only per-recipe state (favorite = notified). */
 export async function toggleNotifications(sourceID: string) {
 	if (isNotificationEnabled(sourceID)) {
 		setFavoriteRecipes((previous) =>
-			previous.map((recipe) =>
-				recipe.sourceID === sourceID
-					? { ...recipe, notificationsEnabled: false }
-					: recipe,
-			),
+			previous.filter((recipe) => recipe.sourceID !== sourceID),
 		)
 		persistRecipes()
 		await syncPush()
