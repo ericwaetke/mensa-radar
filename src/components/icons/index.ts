@@ -5,4 +5,6 @@ export type IconProps = {
 	weight?: number
 }
 
+export { default as Bell } from './Bell'
 export { default as ChevronUp } from './ChevronUp'
+export { default as Star } from './Star'

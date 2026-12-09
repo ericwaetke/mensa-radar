@@ -3,8 +3,16 @@ import { Price } from "./Serving/Price"
 import { NutrientDrawer, AllergenAdditiveChips } from "./Serving/NutrientDrawer"
 import { cn } from "~/lib/cn"
 import { Recipe } from "~/api/server"
+import { Bell, Star } from "./icons"
 
-export const Serving: Component<Recipe> = (props) => {
+type ServingProps = Recipe & {
+	isFavorite?: boolean
+	notificationsEnabled?: boolean
+	onToggleFavorite?: () => void
+	onToggleNotifications?: () => void
+}
+
+export const Serving: Component<ServingProps> = (props) => {
 	const meatStrings = ["geflügel", "schwein", "rind"]
 	const fishStrings = ["fisch", "fish"]
 
@@ -18,7 +26,39 @@ export const Serving: Component<Recipe> = (props) => {
 				/>
 			</Show>
 			<div class="p-4 flex flex-col gap-4">
-				<h1 class="text-[14px] font-bold">{props.name}</h1>
+				<div class="flex items-start justify-between gap-2">
+					<h1 class="text-[14px] font-bold">{props.name}</h1>
+					<div class="flex shrink-0 items-center -mt-2 -mr-2">
+						<button
+							type="button"
+							class="flex h-11 w-11 items-center justify-center text-[#D3D3D3] hover:text-[#5A554D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#33EFB3]"
+							aria-label={props.isFavorite
+								? "Rezept aus Favoriten entfernen"
+								: "Rezept zu Favoriten hinzufügen"}
+							aria-pressed={props.isFavorite ? "true" : "false"}
+							onClick={() => props.onToggleFavorite?.()}>
+							<Star
+								size={20}
+								filled={props.isFavorite}
+								class={props.isFavorite ? "text-[#5A554D]" : undefined}
+							/>
+						</button>
+						<button
+							type="button"
+							class="flex h-11 w-11 items-center justify-center text-[#5A554D] hover:text-[#33EFB3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#33EFB3]"
+							aria-label={props.notificationsEnabled
+								? "Benachrichtigung deaktivieren"
+								: "Benachrichtigung aktivieren"}
+							aria-pressed={props.notificationsEnabled ? "true" : "false"}
+							onClick={() => props.onToggleNotifications?.()}>
+							<Bell
+								size={20}
+								filled={props.notificationsEnabled}
+								class={props.notificationsEnabled ? "text-[#33EFB3]" : undefined}
+							/>
+						</button>
+					</div>
+				</div>
 				<div class="flex flex-wrap gap-[6px]">
 					<Price
 						pricePrimary={props.price.students}

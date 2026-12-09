@@ -16,6 +16,11 @@ import { cn } from "~/lib/cn"
 import { ErrorBoundary } from "solid-js"
 import createTransitionSize from "solid-transition-size"
 import { MensaItem } from "~/components/MensaItem"
+import {
+	favoriteMensaIDs,
+	loadPushState,
+	toggleFavoriteMensa,
+} from "~/lib/push"
 
 export const route = {
 	preload() {
@@ -42,46 +47,16 @@ export default function Home() {
 
 	const [mensaProvider, setMensaProvider] = createSignal<string[]>()
 
-	const [favouriteMensas, setFavouriteMensas] = createSignal<number[]>([])
-
 	onMount(() => {
-		const storedFavouriteMensas = localStorage.getItem("favouriteMensas")
-		if (storedFavouriteMensas) {
-			storedFavouriteMensas.split(",").map((mensaId) => {
-				try {
-					const id = parseInt(mensaId)
-					setFavouriteMensas((prev) => {
-						if (prev?.includes(id)) return prev
-						return [...prev, id]
-					})
-				} catch (error) {
-					console.error("Couldnt Parse Mensa ID")
-				}
-			})
-		}
-		if (favouriteMensas().length > 0) {
+		loadPushState()
+		if (favoriteMensaIDs().length > 0) {
 			// Open Favourite Menu
 			setAccordionValue(["favorites"])
 		}
 	})
 
 	function toggleFavouriteState(mensaId: number) {
-		// Check if Mensa is in favourites
-		if (favouriteMensas().includes(mensaId)) {
-			setFavouriteMensas((prev) => {
-				const arr = prev
-				const index = arr.indexOf(mensaId)
-				if (index > -1) {
-					// only splice array when item is found
-					arr.splice(index, 1) // 2nd parameter means remove one item only
-				}
-				return [...arr]
-			})
-			console.log(favouriteMensas())
-		} else {
-			setFavouriteMensas((prev) => [...prev, mensaId])
-		}
-		localStorage.setItem("favouriteMensas", favouriteMensas().join(","))
+		toggleFavoriteMensa(mensaId)
 	}
 
 	function getMensaById(mensaId: number) {
@@ -137,13 +112,13 @@ export default function Home() {
 												)}
 											/>
 										</Accordion.Trigger>
-										<For each={favouriteMensas()}>
+										<For each={favoriteMensaIDs()}>
 											{(mensaId) => (
 												<MensaItem
 													mensa={
 														getMensaById(mensaId)!
 													}
-													isFavourite={favouriteMensas().includes(
+													isFavourite={favoriteMensaIDs().includes(
 														mensaId
 													)}
 													toggleFavouriteState={() =>
@@ -191,7 +166,7 @@ export default function Home() {
 													{(mensa) => (
 														<MensaItem
 															mensa={mensa}
-															isFavourite={favouriteMensas().includes(
+															isFavourite={favoriteMensaIDs().includes(
 																mensa.mensa.id
 															)}
 															toggleFavouriteState={() =>

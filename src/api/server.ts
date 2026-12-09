@@ -143,6 +143,8 @@ export type LabeledEntity = {
 export type Recipe = {
 	name: string
 	id: number
+	/** Stable scraped-source id; legacy recipes may not have one. */
+	sourceID?: string
 	price: {
 		students?: number
 		employees?: number

@@ -6,6 +6,7 @@ import {
 	createSignal,
 	ErrorBoundary,
 	For,
+	onMount,
 	Show,
 	Suspense,
 } from "solid-js"
@@ -13,6 +14,15 @@ import { getMensa, getMensas, getServings } from "~/api"
 import { formatApiDate, parseRouteDate } from "~/lib/date"
 import { HeaderMensa } from "~/components/HeaderMensa"
 import { Serving } from "~/components/Serving"
+import {
+	isNotificationEnabled,
+	isRecipeFavorite,
+	loadPushState,
+	notificationDenied,
+	pushError,
+	toggleFavoriteRecipe,
+	toggleNotifications,
+} from "~/lib/push"
 
 import * as Sentry from "@sentry/solidstart"
 const SentryErrorBoundary = Sentry.withSentryErrorBoundary(ErrorBoundary)
@@ -44,6 +54,8 @@ export default function Home() {
 		deferStream: true,
 	})
 
+	onMount(loadPushState)
+
 	return (
 		<SentryErrorBoundary
 			fallback={(err) => <div>Error: {err.message}</div>}>
@@ -52,6 +64,16 @@ export default function Home() {
 					mensa={mensa()?.mensa}
 					openingDays={mensa()?.openingDays}
 				/>
+
+				<Show when={notificationDenied() || pushError()}>
+					<div
+						role="status"
+						class="mx-auto mt-3 max-w-5xl rounded-lg bg-white px-4 py-2 font-noto text-[13px] text-[#726E00]">
+						{notificationDenied()
+							? "Bitte erlaube Benachrichtigungen in den Browser-Einstellungen, um über deine Lieblingsgerichte informiert zu werden."
+							: pushError()}
+					</div>
+				</Show>
 
 				<div class="flex gap-3 mx-auto max-w-5xl p-4">
 					<Show
@@ -185,11 +207,26 @@ export default function Home() {
 							{(j) => (
 								<div class="flex basis-1/2 flex-col gap-3">
 									<For each={servings()}>
-										{(serving, i) =>
-											i() % 2 === j && (
-												<Serving {...serving.recipe} />
+										{(serving, i) => {
+											const sourceID = () =>
+												serving.recipe.sourceID ??
+												String(serving.recipe.id)
+											return i() % 2 === j && (
+												<Serving
+													{...serving.recipe}
+													isFavorite={isRecipeFavorite(sourceID())}
+													notificationsEnabled={isNotificationEnabled(
+														sourceID()
+													)}
+													onToggleFavorite={() =>
+														toggleFavoriteRecipe(sourceID())
+													}
+													onToggleNotifications={() =>
+														void toggleNotifications(sourceID())
+													}
+												/>
 											)
-										}
+										}}
 									</For>
 								</div>
 							)}

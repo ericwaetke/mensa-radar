@@ -1,0 +1,17 @@
+{
+	"name": "Mensa Radar",
+	"short_name": "Mensa Radar",
+	"description": "Speisepläne der Studierendenwerk-Mensen",
+	"start_url": "/",
+	"display": "standalone",
+	"background_color": "#DDEDE2",
+	"theme_color": "#33EFB3",
+	"icons": [
+		{
+			"src": "/favicon.svg",
+			"sizes": "any",
+			"type": "image/svg+xml",
+			"purpose": "any maskable"
+		}
+	]
+}
